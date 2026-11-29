@@ -3,7 +3,7 @@ replicaCount: 1
 
 image:
   repository: nexusbank/finexus-web
-  tag: "7673398"
+  tag: "e185823"
   pullPolicy: IfNotPresent
 
 containerPort: 8080
