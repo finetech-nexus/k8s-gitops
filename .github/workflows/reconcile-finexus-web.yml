@@ -17,6 +17,8 @@ jobs:
           kubeconfig: ${{ secrets.KUBE_CONFIG }}
       - name: Install Flux CLI
         run: curl -sSL https://fluxcd.io/install.sh | bash && flux version
+      - name: Reconcile Git source
+        run: flux reconcile source git flux-system -n flux-system --timeout=2m || true
       - name: Reconcile Kustomization — finexus-web
         run: flux reconcile kustomization finexus-web -n flux-system --timeout=3m || true
       - name: Reconcile HelmReleases — finexus-web (namespace webapp)
