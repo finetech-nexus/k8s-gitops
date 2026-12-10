@@ -47,7 +47,7 @@ jobs:
           kubectl -n api logs deploy/core-api-kyc-api --tail=400 | grep -vE "health|ready" | tail -80 || true
           echo "=== app bff liveness ==="
           kubectl -n app get pods | head -20 || true
-          kubectl -n app logs deploy/nexus-bank-api --since=24h --tail=2000 2>/dev/null | grep -iE "liveness|kyc" | tail -80 || true
+          kubectl -n app logs deploy/nexus-bank-app --since=24h --tail=4000 2>/dev/null | grep -iE "liveness|kyc" | tail -80 || true
       - name: Clarity lines
         run: |
           set +e
