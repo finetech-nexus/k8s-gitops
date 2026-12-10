@@ -1,0 +1,45 @@
+name: Roll out kyc-api
+
+on:
+  workflow_dispatch:
+
+jobs:
+  rollout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: azure/k8s-set-context@v4
+        with:
+          kubeconfig: ${{ secrets.KUBE_CONFIG }}
+      - name: Restart the registry services
+        run: |
+          set -e
+          kubectl -n kyc-aml rollout restart deploy/clarity-api
+          kubectl -n kyc-aml rollout status deploy/clarity-api --timeout=300s
+          kubectl -n api rollout restart deploy/core-api-kyc-api
+          kubectl -n api rollout status deploy/core-api-kyc-api --timeout=180s
+      - name: Probe the registry route
+        run: |
+          kubectl -n api exec deploy/core-api-kyc-api -- node -e '
+            const id = "1616343A";
+            const headers = {
+              Accept: "application/json",
+              Authorization: "Bearer " + process.env.BALLERINE_API_KEY,
+            };
+            fetch("http://127.0.0.1:3000/api/kyc/v2/kyb/registry/" + id, {
+              headers: { Accept: "application/json" },
+            })
+              .then(async (response) => {
+                console.log("kyc-api", response.status);
+                console.log((await response.text()).slice(0, 400));
+              })
+              .then(() =>
+                fetch(
+                  "http://clarity-api.kyc-aml.svc.cluster.local:8095/api/v1/kyb/registry/" + id,
+                  { headers }
+                )
+              )
+              .then(async (response) => {
+                console.log("clarity", response.status);
+                console.log((await response.text()).slice(0, 400));
+              });
+          '
