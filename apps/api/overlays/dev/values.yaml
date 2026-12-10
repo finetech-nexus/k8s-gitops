@@ -758,7 +758,7 @@ ai-api:
   replicaCount: 1
   image:
     repository: nexusbank/ai-api
-    tag: "db79355"
+    tag: "e7f3fc0"
     pullPolicy: Always
   env:
     PORT: "8000"
